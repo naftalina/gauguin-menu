@@ -81,6 +81,9 @@ class GXM_Template {
         // Invito al sondaggio "E adesso?" (plugin ordini, /e-adesso/): stessa
         // striscia della home, in cima a tutto.
         $inline .= $this->survey_strip();
+        // Feste di fine anno (plugin ordini, 1 dicembre – 6 gennaio): mentre
+        // e' visibile nasconde da sola la striscia del sondaggio.
+        if (function_exists('gauguin_festive_strip_html')) $inline .= gauguin_festive_strip_html();
         // Avviso ferie: date e testo arrivano dal plugin ordini (pannello
         // Impostazioni → Ferie), unica fonte per sito, ordini e menu.
         $inline .= $this->vacation_notice();
