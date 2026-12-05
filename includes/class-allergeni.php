@@ -123,6 +123,22 @@ class GXM_Allergeni {
             $d['bozza'] = self::VERSIONE_BOZZA;
             update_option(self::OPTION, $d, false);
         }
+        // Voci nuove del menu (es. 306 Sorbetto al cocco, 1.4.15): prendono la
+        // bozza solo se non hanno ancora nessun dato, il resto non si tocca.
+        $doppi = self::doppi();
+        $nel_menu = [];
+        foreach (GXM_Admin::items() as $cat) {
+            foreach ($cat['items'] as $it) {
+                if (empty($it['isHeader'])) $nel_menu[self::chiave($cat['id'], $it['id'])] = true;
+            }
+        }
+        $aggiunte = false;
+        foreach (self::voci_bozza() as $k => $a) {
+            if (isset($doppi[$k]) || !isset($nel_menu[$k]) || array_key_exists($k, $d['voci'])) continue;
+            $d['voci'][$k] = $a;
+            $aggiunte = true;
+        }
+        if ($aggiunte) update_option(self::OPTION, $d, false);
         return $d;
     }
 
