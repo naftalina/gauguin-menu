@@ -123,20 +123,37 @@ class GXM_Allergeni {
             $d['bozza'] = self::VERSIONE_BOZZA;
             update_option(self::OPTION, $d, false);
         }
-        // Voci nuove del menu (es. 306 Sorbetto al cocco, 1.4.15): prendono la
-        // bozza solo se non hanno ancora nessun dato, il resto non si tocca.
-        $doppi = self::doppi();
-        $nel_menu = [];
+        // Voci senza dati (es. 306 Sorbetto al cocco, 1.4.15; tiramisu' 130,
+        // 1.4.16). Se un id smette o torna a essere doppio (138: cheesecake
+        // tolta d'inverno, acqua resta) la chiave passa da 'categoria:id' a
+        // 'id' o viceversa: i dati, anche se verificati, seguono la voce.
+        // Altrimenti prende la bozza. Le voci che hanno gia' dati restano.
+        $bozza = self::voci_bozza();
+        $aggiunte = false;
         foreach (GXM_Admin::items() as $cat) {
             foreach ($cat['items'] as $it) {
-                if (empty($it['isHeader'])) $nel_menu[self::chiave($cat['id'], $it['id'])] = true;
+                if (!empty($it['isHeader'])) continue;
+                $k = self::chiave($cat['id'], $it['id']);
+                if (array_key_exists($k, $d['voci'])) continue;
+                $semplice = (string) $it['id'];
+                $altra = ($k === $semplice) ? $cat['id'] . ':' . $semplice : $semplice;
+                // Se l'id e' tornato doppio, il vecchio 'id' semplice era
+                // dell'altra voce (138 = acqua): prima la bozza della voce.
+                $torna_doppio = ($k !== $semplice);
+                if ($torna_doppio && isset($bozza[$k])) {
+                    $d['voci'][$k] = $bozza[$k];
+                } elseif (!$torna_doppio && array_key_exists($altra, $d['voci'])) {
+                    $d['voci'][$k] = $d['voci'][$altra];
+                    if (!empty($d['verificati'][$altra])) $d['verificati'][$k] = true;
+                } elseif (isset($bozza[$k])) {
+                    $d['voci'][$k] = $bozza[$k];
+                } elseif (!$torna_doppio && isset($bozza[$altra])) {
+                    $d['voci'][$k] = $bozza[$altra];
+                } else {
+                    continue;
+                }
+                $aggiunte = true;
             }
-        }
-        $aggiunte = false;
-        foreach (self::voci_bozza() as $k => $a) {
-            if (isset($doppi[$k]) || !isset($nel_menu[$k]) || array_key_exists($k, $d['voci'])) continue;
-            $d['voci'][$k] = $a;
-            $aggiunte = true;
         }
         if ($aggiunte) update_option(self::OPTION, $d, false);
         return $d;
