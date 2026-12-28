@@ -345,8 +345,13 @@ class GXM_Allergeni {
   // friggitrice dedicata (confermato dal locale il 28/12/2026). I numeri
   // vengono dalle salse (maionese e ketchup Viander, senza glutine; NON la
   // Gourmayo Develey, che risulta con amido di frumento).
+  // Le patate con buccia (Lamb Weston Dippers) non si dichiarano senza glutine:
+  // ingredienti senza, ma alcuni rivenditori scrivono «puo' contenere glutine».
   var PATATINE = { '72': 1, '151': 1 };
-  function notaPatatine(){
+  function notaPatatine(id){
+    if (id === '151') return en()
+      ? 'No gluten-containing ingredients, but traces of gluten are possible: if you have coeliac disease, please ask our staff. Eggs and mustard are in the mayonnaise.'
+      : 'Nessun ingrediente con glutine, ma sono possibili tracce: se sei celiaco chiedi al personale. Uova e senape sono nella maionese.';
     return en()
       ? 'Gluten-free fries, mayonnaise and ketchup. The fries are cooked in a fryer used only for fries. Eggs and mustard are in the mayonnaise. If you have coeliac disease, please tell our staff.'
       : 'Patatine, maionese e ketchup senza glutine. Le patatine sono fritte in una friggitrice usata solo per loro. Uova e senape sono nella maionese. Se sei celiaco dillo al personale.';
@@ -360,7 +365,8 @@ class GXM_Allergeni {
         var lingua = en() ? 'Allergens' : 'Allergeni';
         if (gia.textContent !== lingua) gia.textContent = lingua;
         var nn = el.querySelector('.gxm-all-nota');
-        if (nn && nn.textContent !== notaPatatine()) nn.textContent = notaPatatine();
+        var testoNota = nn ? notaPatatine(el.getAttribute('data-testid').replace('menu-item-','')) : '';
+        if (nn && nn.textContent !== testoNota) nn.textContent = testoNota;
         return;
       }
       var id = el.getAttribute('data-testid').replace('menu-item-','');
@@ -379,7 +385,7 @@ class GXM_Allergeni {
       if (PATATINE[id]) {
         var p = document.createElement('div');
         p.className = 'gxm-all-nota';
-        p.textContent = notaPatatine();
+        p.textContent = notaPatatine(id);
         box.appendChild(p);
       }
     });
