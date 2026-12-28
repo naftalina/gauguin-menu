@@ -311,6 +311,7 @@ class GXM_Allergeni {
 .gxm-all-riga{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center;cursor:pointer}
 .gxm-all-riga .et{border:0;padding:0 2px 0 0;min-width:0;font-weight:500;opacity:.6}
 .gxm-all-riga span{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;border:1px solid currentColor;font:600 12px/1 system-ui,-apple-system,sans-serif;opacity:.75}
+.gxm-all-nota{margin-top:6px;font:400 13px/1.4 system-ui,-apple-system,sans-serif;opacity:.8}
 .gxm-all-btn{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:40;border:0;border-radius:999px;padding:10px 16px;font:600 15px/1 system-ui,-apple-system,sans-serif;background:#1f2937;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 .gxm-all-velo{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
 .gxm-all-foglio{background:#fff;color:#111;width:100%;max-width:520px;max-height:85dvh;overflow:auto;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));font:15px/1.45 system-ui,-apple-system,sans-serif}
@@ -340,6 +341,15 @@ class GXM_Allergeni {
     };
   }
   function nome(n){ return D.elenco[n][en() ? 1 : 0]; }
+  // Patatine fritte (72) e patate con buccia (151): senza glutine e
+  // friggitrice dedicata (confermato dal locale il 28/12/2026). I numeri
+  // vengono dalle salse (la maionese Develey ha amido di frumento).
+  var PATATINE = { '72': 1, '151': 1 };
+  function notaPatatine(){
+    return en()
+      ? 'Gluten-free fries, cooked in a fryer used only for fries. The allergens listed come from the sauces: if you have coeliac disease, order them without sauces and tell our staff.'
+      : 'Patatine senza glutine, fritte in una friggitrice usata solo per le patatine. Gli allergeni indicati vengono dalle salse: se sei celiaco chiedile senza salse e dillo al personale.';
+  }
   function marca(){
     if (!D.pubblicato) return;
     document.querySelectorAll('[data-testid^="menu-item-"]').forEach(function(el){
@@ -348,6 +358,8 @@ class GXM_Allergeni {
         // Cambio lingua: React riscrive i testi ma tiene i riquadri.
         var lingua = en() ? 'Allergens' : 'Allergeni';
         if (gia.textContent !== lingua) gia.textContent = lingua;
+        var nn = el.querySelector('.gxm-all-nota');
+        if (nn && nn.textContent !== notaPatatine()) nn.textContent = notaPatatine();
         return;
       }
       var id = el.getAttribute('data-testid').replace('menu-item-','');
@@ -363,6 +375,12 @@ class GXM_Allergeni {
       a.forEach(function(n){ var s = document.createElement('span'); s.textContent = n; s.title = nome(n); r.appendChild(s); });
       r.addEventListener('click', apri);
       box.appendChild(r);
+      if (PATATINE[id]) {
+        var p = document.createElement('div');
+        p.className = 'gxm-all-nota';
+        p.textContent = notaPatatine();
+        box.appendChild(p);
+      }
     });
   }
   function apri(){
