@@ -64,7 +64,7 @@ class GXM_Allergeni {
     }
 
     /** Versione della bozza: se cresce, le voci non ancora verificate ripartono da quella nuova. */
-    const VERSIONE_BOZZA = 5;
+    const VERSIONE_BOZZA = 6;
 
     /**
      * Id usati da due prodotti diversi in due categorie (82 = Chicken Nuggets
@@ -343,12 +343,13 @@ class GXM_Allergeni {
   function nome(n){ return D.elenco[n][en() ? 1 : 0]; }
   // Patatine fritte (72) e patate con buccia (151): senza glutine e
   // friggitrice dedicata (confermato dal locale il 28/12/2026). I numeri
-  // vengono dalle salse (la maionese Develey ha amido di frumento).
+  // vengono dalle salse (maionese e ketchup Viander, senza glutine; NON la
+  // Gourmayo Develey, che risulta con amido di frumento).
   var PATATINE = { '72': 1, '151': 1 };
   function notaPatatine(){
     return en()
-      ? 'Gluten-free fries, cooked in a fryer used only for fries. The allergens listed come from the sauces: if you have coeliac disease, order them without sauces and tell our staff.'
-      : 'Patatine senza glutine, fritte in una friggitrice usata solo per le patatine. Gli allergeni indicati vengono dalle salse: se sei celiaco chiedile senza salse e dillo al personale.';
+      ? 'Gluten-free fries, mayonnaise and ketchup. The fries are cooked in a fryer used only for fries. Eggs and mustard are in the mayonnaise. If you have coeliac disease, please tell our staff.'
+      : 'Patatine, maionese e ketchup senza glutine. Le patatine sono fritte in una friggitrice usata solo per loro. Uova e senape sono nella maionese. Se sei celiaco dillo al personale.';
   }
   function marca(){
     if (!D.pubblicato) return;
